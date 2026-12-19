@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SplitChain: how a bill gets settled</title>
+<meta name="claude:search" content="Animated node-canvas diagram showing how SplitChain works. A Telegram message becomes an expense, the bot records a debt on a Solidity contract on Base Sepolia, the debtor pays with MetaMask and the group gets a confirmation. Styled like an n8n workflow with glowing connections.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f5f8;--panel:#fff;--line:#aeb3c4;--grid:#e1e4ec;--node:#fff;--nodeb:#c9cddb;--text:#16181f;--muted:#5b6176;--glow:#12b76a;--or:#e8590c;--teal:#0f9d8a;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d0e12;--panel:#14161c;--line:#3b3f4d;--grid:#222532;--node:#1b1d26;--nodeb:#343847;--text:#eceef5;--muted:#9097ad;--glow:#3dff8f;--or:#ff7a59;--teal:#2dd4bf;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d0e12;--panel:#14161c;--line:#3b3f4d;--grid:#222532;--node:#1b1d26;--nodeb:#343847;--text:#eceef5;--muted:#9097ad;--glow:#3dff8f;--or:#ff7a59;--teal:#2dd4bf;color-scheme:dark}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.6 "Manrope",system-ui,sans-serif}
+main{max-width:920px;margin:0 auto;padding:32px 20px 48px}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.1;margin:0 0 8px;font-weight:700;letter-spacing:-.02em}
+.lede{margin:0 0 24px;color:var(--muted);max-width:60ch}
+.canvas{background:var(--panel);background-image:radial-gradient(var(--grid) 1px,transparent 1px);background-size:22px 22px;border:1px solid var(--nodeb);border-radius:16px;padding:8px}
+svg{display:block;width:100%;height:auto}
+.path{fill:none;stroke:var(--line);stroke-width:2;marker-end:url(#ah);transition:stroke .3s}
+.path.on{stroke:var(--glow);stroke-width:3;marker-end:url(#ag);filter:drop-shadow(0 0 6px var(--glow))}
+.node rect.body{fill:var(--node);stroke:var(--nodeb);stroke-width:1.5;transition:stroke .3s}
+.node.on rect.body{stroke:var(--glow);filter:drop-shadow(0 0 8px var(--glow))}
+.ic{fill:none;stroke:var(--or);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.ic.t{stroke:var(--teal)}
+.port{fill:var(--panel);stroke:var(--line);stroke-width:1.5}
+.lbl{fill:var(--text);font:500 14px "Manrope",sans-serif;text-anchor:middle}
+.sub{fill:var(--muted);font:400 12px "JetBrains Mono",monospace;text-anchor:middle}
+.tag{fill:var(--muted);font:400 11px "JetBrains Mono",monospace}
+#dot{fill:var(--glow);filter:drop-shadow(0 0 8px var(--glow))}
+.panel{display:grid;grid-template-columns:1fr auto;gap:16px 24px;align-items:start;margin-top:20px;min-height:116px}
+.panel h2{margin:0 0 4px;font-size:20px;font-weight:700}
+.panel p{margin:0 0 10px;color:var(--muted);max-width:56ch}
+code{font:500 13px "JetBrains Mono",monospace;background:var(--panel);border:1px solid var(--nodeb);border-radius:6px;padding:3px 8px;word-break:break-word}
+.ctl{display:flex;gap:8px}
+button{font:500 14px "Manrope",sans-serif;color:var(--text);background:var(--panel);border:1px solid var(--nodeb);border-radius:8px;padding:8px 14px;cursor:pointer}
+button:hover{border-color:var(--glow)}
+button:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 0;padding:0;list-style:none}
+.steps button{display:block}
+.steps button[aria-current="step"]{border-color:var(--glow);color:var(--glow)}
+.note{margin:28px 0 0;color:var(--muted);font-size:14px}
+@media (max-width:560px){.panel{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<h1>SplitChain, one bill at a time</h1>
+<p class="lede">Follow a single dinner bill from a Telegram message to a confirmed payment on Base Sepolia.</p>
+<div class="canvas">
+<svg viewBox="0 0 780 430" role="img" aria-label="Node diagram of the SplitChain flow between the Telegram group, the bot, the payment page and the smart contract">
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1L9 5L1 9z" fill="#8a90a5"/></marker>
+<marker id="ag" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1L9 5L1 9z" fill="#3dff8f"/></marker>
+</defs>
+<path id="p1" class="path" d="M150 100C200 100 300 100 346 100"/>
+<path id="p2" class="path" d="M375 140C375 190 375 230 375 276"/>
+<path id="p3" class="path" d="M434 100C500 100 570 100 626 100"/>
+<path id="p4" class="path" d="M670 142C670 330 560 320 434 320"/>
+<path id="p5" class="path" d="M405 280C405 230 405 190 405 144"/>
+<path id="p6" class="path" d="M360 138C300 220 150 220 110 144"/>
+<g class="node" id="n-tg" transform="translate(110,100)"><rect class="body" x="-40" y="-40" width="80" height="80" rx="14"/><circle class="port" cx="40" cy="0" r="4"/><path class="ic" d="M-17 -2L17 -15L9 15L1 5L-6 11L-6 3z"/><text class="lbl" y="64">Telegram group</text><text class="sub" y="82">/add /settle</text></g>
+<g class="node" id="n-bot" transform="translate(390,100)"><rect class="body" x="-40" y="-40" width="80" height="80" rx="14"/><circle class="port" cx="-40" cy="0" r="4"/><circle class="port" cx="40" cy="0" r="4"/><rect class="ic" x="-15" y="-10" width="30" height="24" rx="6"/><circle class="ic" cx="-6" cy="1" r="2"/><circle class="ic" cx="6" cy="1" r="2"/><path class="ic" d="M0 -10V-17"/><text class="lbl" y="64">Bot</text><text class="sub" y="82">grammY + SQLite</text></g>
+<g class="node" id="n-web" transform="translate(670,100)"><rect class="body" x="-40" y="-40" width="80" height="80" rx="14"/><circle class="port" cx="-40" cy="0" r="4"/><rect class="ic" x="-17" y="-12" width="34" height="24" rx="5"/><path class="ic" d="M-17 -4H17"/><circle class="ic" cx="9" cy="5" r="2"/><text class="lbl" y="64">Payment page</text><text class="sub" y="82">React + MetaMask</text></g>
+<g class="node" id="n-sc" transform="translate(390,320)"><rect class="body" x="-40" y="-40" width="80" height="80" rx="14"/><circle class="port" cx="40" cy="0" r="4"/><path class="ic t" d="M0 -17L15 -9L15 9L0 17L-15 9L-15 -9zM0 -1L15 -9M0 -1L-15 -9M0 -1V17"/><text class="lbl" y="64">SplitChain contract</text><text class="sub" y="82">Base Sepolia</text></g>
+<text class="tag" x="22" y="414">orange: off-chain</text><text class="tag" x="160" y="414">teal: on-chain</text>
+<circle id="dot" r="6" cx="-20" cy="-20"/>
+</svg>
+</div>
+<div class="panel" aria-live="polite">
+<div><h2 id="t"></h2><p id="d"></p><code id="c"></code></div>
+<div class="ctl"><button id="prev" aria-label="Previous step">Back</button><button id="play">Pause</button><button id="next" aria-label="Next step">Next</button></div>
+</div>
+<ol class="steps" id="list"></ol>
+<p class="note">Base Sepolia testnet only. No real money moves.</p>
+</main>
+<script>
+var S=[
+{p:"p1",n:["n-tg","n-bot"],s:"Log expense",t:"Someone types an expense in the group",d:"The bot splits the cost between members and stores it in SQLite. Nothing touches the chain yet, so it costs no gas.",c:"/add 0.002 dinner"},
+{p:"p2",n:["n-bot","n-sc"],s:"Record debt",t:"The bot records who owes whom",d:"It calls the contract with the debtor, the creditor and the exact amount. Only the owner wallet is allowed to do this.",c:"createDebt(groupId, debtor, creditor, amount)"},
+{p:"p3",n:["n-bot","n-web"],s:"Send link",t:"The debtor gets a payment link",d:"The /settle command replies with a link to the payment page, pre-filled with the debt id.",c:"/settle  ->  ?debtId=1"},
+{p:"p4",n:["n-web","n-sc"],s:"Pay",t:"The debtor pays with MetaMask",d:"The contract checks the payer and the exact amount, marks the debt settled, then forwards the ETH to the creditor.",c:"settle(debtId)  payable"},
+{p:"p5",n:["n-sc","n-bot"],s:"Emit event",t:"The contract announces the payment",d:"A Settled event is written to the chain. The bot watches for it and skips events it has already seen.",c:"event Settled(debtId, debtor, creditor, amount)"},
+{p:"p6",n:["n-bot","n-tg"],s:"Confirm",t:"The group gets a confirmation",d:"The bot posts the transaction hash in the Telegram group. The bill is settled with no middleman.",c:"Settled on Base Sepolia, tx 0x3fa9...c21"}];
+var cur=0,timer=null,raf=null,playing=false;
+var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+var dot=document.getElementById("dot"),list=document.getElementById("list"),playBtn=document.getElementById("play");
+S.forEach(function(s,i){var li=document.createElement("li"),b=document.createElement("button");b.textContent=(i+1)+". "+s.s;b.onclick=function(){stop();show(i)};li.appendChild(b);list.appendChild(li)});
+function place(path,f){var L=path.getTotalLength(),pt=path.getPointAtLength(L*f);dot.setAttribute("cx",pt.x);dot.setAttribute("cy",pt.y)}
+function show(i){
+cur=(i+S.length)%S.length;var s=S[cur];
+document.querySelectorAll(".path").forEach(function(p){p.classList.toggle("on",p.id===s.p)});
+document.querySelectorAll(".node").forEach(function(n){n.classList.toggle("on",s.n.indexOf(n.id)>-1)});
+document.getElementById("t").textContent=s.t;document.getElementById("d").textContent=s.d;document.getElementById("c").textContent=s.c;
+list.querySelectorAll("button").forEach(function(b,k){if(k===cur)b.setAttribute("aria-current","step");else b.removeAttribute("aria-current")});
+var path=document.getElementById(s.p);cancelAnimationFrame(raf);
+if(reduce){place(path,1);return}
+var t0=null;function tick(t){if(!t0)t0=t;var f=Math.min((t-t0)/1500,1);place(path,f);if(f<1)raf=requestAnimationFrame(tick)}
+raf=requestAnimationFrame(tick)}
+function start(){playing=true;playBtn.textContent="Pause";clearInterval(timer);timer=setInterval(function(){show(cur+1)},3400)}
+function stop(){playing=false;playBtn.textContent="Play";clearInterval(timer)}
+playBtn.onclick=function(){playing?stop():start()};
+document.getElementById("next").onclick=function(){stop();show(cur+1)};
+document.getElementById("prev").onclick=function(){stop();show(cur-1)};
+show(0);if(reduce){stop()}else{start()}
+</script>
+</body>
+</html>
