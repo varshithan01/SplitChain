@@ -10,6 +10,20 @@ SplitChain is a Telegram bot for splitting group expenses with **on-chain ETH se
 
 ---
 
+## Demo
+
+![SplitChain 1](docs/splitchain_01.png)
+
+![SplitChain 2](docs/splitchain_02.png)
+
+![SplitChain 3](docs/splitchain_03.png)
+
+## How it works (animated)
+
+[Watch the live flow](https://varshithan01.github.io/SplitChain/flow.html)
+
+---
+
 ## Project Structure
 
 ```text
