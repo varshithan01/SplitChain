@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+contracts/node_modules/
+bot/node_modules/
+web/node_modules/
+
+# Build outputs
+contracts/artifacts/
+contracts/cache/
+contracts/typechain-types/
+bot/dist/
+web/dist/
+
+# Environment files
+.env
+contracts/.env
+bot/.env
+web/.env
+web/.env.local
+
+# SQLite database files
+*.db
+*.db-shm
+*.db-wal
+bot/data/
+
+# Deployment artifacts (optional to commit; uncomment to ignore)
+# contracts/deployments/
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db
